@@ -34,14 +34,26 @@ final class SubscriptionService
      */
     public function subscribe(Plan $plan, \DateTimeImmutable $start): Subscription
     {
+        return $this->subscribeWithInvoice($plan, $start)->subscription;
+    }
+
+    /**
+     * Starts a new subscription and returns its first invoice too.
+     *
+     * @param Plan $plan billing plan to subscribe to
+     * @param \DateTimeImmutable $start subscription start instant
+     * @param ?string $id identifier of the subscription, or null for a sequential one that is only unique in this object
+     */
+    public function subscribeWithInvoice(Plan $plan, \DateTimeImmutable $start, ?string $id = null): RenewalResult
+    {
         $utc = new \DateTimeZone('UTC');
         $startUtc = $start->setTimezone($utc);
-        $subId = sprintf('SUB-%06d', $this->nextSubscriptionSeq++);
+        $subId = $id ?? sprintf('SUB-%06d', $this->nextSubscriptionSeq++);
 
         if ($plan->trialDays > 0) {
             $trialEnd = $startUtc->modify(sprintf('+%d days', $plan->trialDays));
 
-            return new Subscription(
+            return new RenewalResult(new Subscription(
                 id: $subId,
                 plan: $plan,
                 status: 'trialing',
@@ -52,7 +64,7 @@ final class SubscriptionService
                 cancelAtPeriodEnd: false,
                 failedAttempts: 0,
                 creditBalance: 0,
-            );
+            ));
         }
 
         $periodEnd = PeriodCalculator::nextPeriodEnd($startUtc, $startUtc, $plan);
@@ -76,9 +88,7 @@ final class SubscriptionService
         );
         $this->emit('invoice_created', $subscription->id, $invoice->number);
 
-        [$updatedSubscription] = $this->settleInvoice($subscription, $invoice, $newCredit);
-
-        return $updatedSubscription;
+        return new RenewalResult(...$this->settleInvoice($subscription, $invoice, $newCredit));
     }
 
     /**
@@ -362,6 +372,23 @@ final class SubscriptionService
         }
 
         $result = $this->gateway->charge($invoice);
+        if ($result->pending) {
+            // The credit of this invoice is spent already: the next one must not use it again.
+            $waiting = new Subscription(
+                id: $s->id,
+                plan: $s->plan,
+                status: $s->status,
+                anchor: $s->anchor,
+                currentPeriodStart: $s->currentPeriodStart,
+                currentPeriodEnd: $s->currentPeriodEnd,
+                trialEnd: $s->trialEnd,
+                cancelAtPeriodEnd: $s->cancelAtPeriodEnd,
+                failedAttempts: $s->failedAttempts,
+                creditBalance: $creditBalance,
+            );
+
+            return [$waiting, $invoice, $result];
+        }
         if ($result->approved) {
             $paidInvoice = $invoice->withStatus('paid');
             $newStatus = 'past_due' === $s->status ? 'active' : $s->status;

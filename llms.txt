@@ -1,7 +1,7 @@
 # laravel-subscriptions
 
-> Payment-provider-agnostic subscription billing core with plans, trials, calendar-anchored periods, exact integer proration and sequential invoices, ready for a Laravel adapter Composer package `trysac/u950-laravel-subscriptions`, namespace `Trysac\LaravelSubscriptions`, MIT
-> licensed, PHP >= 8.4, standard library only.
+> Subscription billing for Laravel, independent of the payment provider: plans, trials, calendar-anchored periods, exact integer proration and sequential invoices, each charged with an idempotency key. Composer package `trysac/u950-laravel-subscriptions`, namespace `Trysac\LaravelSubscriptions`, MIT
+> licensed, PHP >= 8.4, Laravel 12 or 13.
 
 ## Docs
 

@@ -4,55 +4,20 @@ declare(strict_types=1);
 
 namespace Trysac\LaravelSubscriptions\Tests;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Trysac\LaravelSubscriptions\FakeGateway;
 use Trysac\LaravelSubscriptions\FrozenClock;
 use Trysac\LaravelSubscriptions\Plan;
 use Trysac\LaravelSubscriptions\SequentialNumberer;
 use Trysac\LaravelSubscriptions\SubscriptionService;
-use Trysac\LaravelSubscriptions\Text;
 
 /**
- * Property-based tests for invoice line invariants and text normalization.
+ * Property-based tests for invoice line invariants.
  *
  * @internal
  */
-final class TextPropertiesTest extends TestCase
+final class InvoicePropertiesTest extends TestCase
 {
-    /**
-     * @return iterable<int, array{string}>
-     */
-    public static function nonBlankAsciiStrings(): iterable
-    {
-        mt_srand(42);
-        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -_';
-        $len = strlen($alphabet);
-        for ($i = 0; $i < 30; ++$i) {
-            $size = mt_rand(1, 24);
-            $buf = '';
-            for ($j = 0; $j < $size; ++$j) {
-                $buf .= $alphabet[mt_rand(0, $len - 1)];
-            }
-            if ('' === trim($buf)) {
-                $buf .= 'a';
-            }
-
-            yield $i => ['  ' . $buf . "\n"];
-        }
-    }
-
-    #[DataProvider('nonBlankAsciiStrings')]
-    public function testNormalizeIsIdempotentAndTrimmed(string $raw): void
-    {
-        $once = Text::normalize($raw);
-        $twice = Text::normalize($once);
-
-        self::assertSame($once, $twice);
-        self::assertSame(trim($once), $once);
-        self::assertSame(strtolower($once), $once);
-    }
-
     public function testInvoiceTotalsAlwaysEqualSumOfLinesOver500SeededPlanChanges(): void
     {
         mt_srand(7);

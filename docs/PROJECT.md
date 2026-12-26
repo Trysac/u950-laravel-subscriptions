@@ -7,12 +7,11 @@ To provide a payment-provider-agnostic subscription billing core in pure PHP, ha
 - The public API defined in `src/`, including `Plan`, `Subscription`, `SubscriptionService`, `Proration`, `Invoice`, `InvoiceNumberer`, `PaymentGateway`, and `ClockInterface`.
 - The CLI tool for proration calculations.
 - All core billing arithmetic and state transitions.
+- Since 2026-12-26: the Laravel adapter, with its tables and its command.
 
 ## Out-of-Scope
-- Laravel framework integration (adapters, service providers, models).
 - Real payment provider APIs (e.g., Stripe, PayPal).
 - Coupons, taxes, and usage-based billing features.
-- Persistence layers or database interactions.
 
 ## Factory run u950 (measured from API usage)
 

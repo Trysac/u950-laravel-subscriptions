@@ -9,5 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Laravel adapter: `Billing`, tables, the `billing:run` command and `BillingEvent`.
+- `PaymentResult::pending()`, for providers that confirm later; `SubscriptionService::subscribeWithInvoice()` and `SystemClock`.
 - Added framework-agnostic subscription billing core (`Plan`, `Subscription`, `SubscriptionService`, `Proration`, `Invoice`, `Cli`, `FrozenClock`, `FakeGateway`, and `SequentialNumberer`) with exact integer proration and calendar-anchored periods.
 - Initial project structure from the factory utility template.
